@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate:deployments": "node scripts/generate-deployment-svgs.mjs",
     "test": "node --test"
   }
 }

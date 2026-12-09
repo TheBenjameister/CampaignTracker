@@ -15,6 +15,14 @@ const SOURCES = {
     book: "Dominatus",
     url: "https://wahapedia.ru/wh40k11ed/the-rules/dominatus/"
   },
+  furnaceWorld: {
+    book: "White Dwarf Bunker",
+    url: "https://assets.warhammer-community.com/eng_21-12_wd_40k_bunker_missions-amquuhi6s1-edbdg3ofwk.pdf#page=1"
+  },
+  binharicFlux: {
+    book: "White Dwarf Bunker",
+    url: "https://assets.warhammer-community.com/eng_21-12_wd_40k_bunker_missions-amquuhi6s1-edbdg3ofwk.pdf#page=2"
+  },
   heresyFortress: {
     book: "Horus Heresy: The Breaking of the Perfect Fortress",
     url: "https://assets.warhammer-community.com/horusheresy_exemplarybattles_thebreakingoftheperfectfortress_eng_24.09-5ds3vom7i0.pdf"
@@ -33,6 +41,7 @@ function mission({
   additionalSources = [],
   image,
   deployment,
+  objectiveTerrain = true,
   briefing,
   objectives,
   warzoneTitle,
@@ -49,6 +58,7 @@ function mission({
     additionalSources: additionalSources.map((sourceKey) => SOURCES[sourceKey]),
     deploymentImage: `assets/deployments/${image}`,
     deployment,
+    objectiveTerrain,
     briefing,
     objectives,
     warzoneTitle,
@@ -663,8 +673,7 @@ export const MISSION_LIBRARY = [
   }),
 
   // The twelve territories in the outer defence ring use bespoke siege
-  // missions. Their layouts are adapted from the named published mission,
-  // while the scoring and finale rewards are purpose-built for this campaign.
+  // missions, including the two White Dwarf battles with player-built maps.
   mission({
     id: "ring-run-curtain",
     title: "Run the Curtain",
@@ -756,22 +765,23 @@ export const MISSION_LIBRARY = [
     fit: "Adapted from Saboteurs: planting and disarming charges makes the centre of the eastern curtain a genuine demolition battle."
   }),
   mission({
-    id: "ring-storm-rampart",
-    title: "Storm the Eastern Rampart",
-    source: "armageddon",
-    sourceMission: "Assault the Warp Gate",
-    image: "AssaultTheWarpGate.png",
-    deployment: "Converging rampart assault",
-    briefing: "The attacker must seize two approach nodes before the sealed eastern rampart can be opened; the defender must prevent both keys falling at once.",
+    id: "ring-furnace-world",
+    title: "Furnace World",
+    source: "furnaceWorld",
+    sourceMission: "Furnace World (Mission 21)",
+    image: "white-dwarf/furnace-world.png",
+    deployment: "Opposed long edges",
+    objectiveTerrain: false,
+    briefing: "The ground below the Eastern Bulwark is coming apart. Fight over the caches thrown up by each new eruption.",
     objectives: [
-      "Score 5VP for each approach objective controlled at the end of your Command phase, to a maximum of 10VP per round.",
-      "If the attacker controls both approaches, one eligible unit controlling the gate terrain objective can complete Open the Rampart for 10VP.",
-      "At battle's end, the attacker scores 15VP if the rampart was opened and it controls the gate; otherwise the defender scores 15VP."
+      "Mark five seams before deployment: the battlefield centre, 15 inches to either side along the horizontal centreline, and 10 inches above and below it along the vertical centreline.",
+      "Use temporary 40mm cache markers as the only objectives. Models are in range within 3 inches horizontally and 5 inches vertically. Determine control by Objective Control as normal.",
+      "At the end of your turn, score 5VP per cache you control, or 10VP per cache in round 5. Remove each cache you scored."
     ],
-    warzoneTitle: "Sealed Defence Grid",
-    warzone: "The gate terrain objective cannot be controlled by the attacker until both approach objectives are held. Once opened, every unit with one or more models within its terrain area takes a Hazard test as the defence grid overloads.",
+    warzoneTitle: "Violent Upheaval",
+    warzone: "At the start of each turn, if fewer than six caches are on the board, generate one from each seam. Roll a D6 per seam to aim at the top-left, top midpoint, top-right, bottom-left, bottom midpoint or bottom-right, in that order. Place the cache 2D6 inches along that line. If terrain, models, another marker or the board edge prevents placement, look farther along the line for the first legal spot. If there is none, place the cache at its seam if it fits.",
     victorBonus: WALL_FINALE_BONUS,
-    fit: "Adapted from Assault the Warp Gate: linked approach objectives make the eastern bulwark feel like a sealed fortress entrance."
+    fit: "Eruptions through the rampart's approaches turn the broken ground into a scramble for salvage. The deployment image is the campaign layout supplied by the organiser."
   }),
   mission({
     id: "ring-front-line",
@@ -867,40 +877,40 @@ export const MISSION_LIBRARY = [
     fit: "It combines Final Stand's surrounded redoubt with the interlocking fortified positions of the Horus Heresy scenario The Breaking of the Perfect Fortress."
   }),
   mission({
-    id: "ring-east-cannon",
-    title: "Blind Wrath Battery",
-    source: "pariah",
-    sourceMission: "Quantum Siege",
-    image: "QuantumSiege.png",
-    deployment: "Shield-node siege",
-    briefing: "A lattice of shield nodes protects the southeastern Annihilator Cannon. The attacker must flip the network before the main weapon can be seized.",
+    id: "ring-binharic-flux",
+    title: "Binharic Flux",
+    source: "binharicFlux",
+    sourceMission: "Binharic Flux (Mission 24)",
+    image: "white-dwarf/binharic-flux.png",
+    deployment: "Opposed diagonal wedges",
+    briefing: "Two damaged relay networks take turns coming online. Control the active network to take Wrath Battery's targeting systems.",
     objectives: [
-      "Each flank objective is a shield node. A unit controlling one can complete Invert Node, changing it to that player's control and scoring 5VP.",
-      "The cannon objective can be controlled by the attacker only while it controls at least two shield nodes; controlling it scores 10VP per Command phase.",
-      "At battle's end, score 5VP for each shield node you control and 10VP for controlling the cannon."
+      "Use the nine gold relay positions on the map. Label the centre and the four tips of the cross A, and the four points between them B. Use objective terrain where a position falls within suitable terrain, or a flat 40mm marker in open ground.",
+      "Network B is active in rounds 2 and 4. Network A is active in rounds 3 and 5. Inactive relays cannot be controlled, and any ability that carries their control forward ends when they switch off.",
+      "From round 2, at the end of your Command phase, score 5VP per active relay you control plus 5VP if you control more than your opponent. In round 5, the player going second scores at the end of their turn instead."
     ],
-    warzoneTitle: "Quantum Bulwark",
-    warzone: "A unit with one or more models within a shield-node terrain objective controlled by its player has a 5+ invulnerable save against ranged attacks. This protection cannot be used against attacks made within 6 inches.",
+    warzoneTitle: "Binharic Interference",
+    warzone: "From round 2, models arriving from Strategic Reserves must be more than 6 inches from every active relay. Measure from the closest part of its terrain area or marker.",
     victorBonus: ANNIHILATOR_FINALE_BONUS,
-    fit: "Adapted from Quantum Siege: switchable shield nodes give the eastern cannon a distinct defence puzzle before the emplacement can be captured."
+    fit: "Alternating relay networks model the battery's damaged targeting grid. The deployment image is the campaign layout supplied by the organiser."
   })
 ];
 
 const MISSIONS_BY_ID = Object.fromEntries(MISSION_LIBRARY.map((entry) => [entry.id, entry]));
 
-// This sequence follows the hand-authored terrain layout in world.js. Every
-// sourced mission appears at least once before the list begins to repeat.
+// Rows follow the hand-authored terrain layout in world.js. Repeated missions
+// are positioned apart, with the two Phase 3 copies on different approaches.
 const MISSION_BY_TILE = [
   "arm-brazen-bridge",
-  "arm-mouth-hell", "arm-brazen-bridge",
+  "arm-breakout", "arm-brazen-bridge",
   "arm-metamorphosis", "arm-temporal-flux", "pn-miasma",
-  "arm-empyric-distortion", "arm-breakout", "pn-gheists-static", "arm-lighting-path",
-  "arm-total-domination", "arm-fighting-gravity", "ng-front-line", "arm-trail-blood", "ng-supply-raid",
+  "arm-empyric-distortion", "arm-mouth-hell", "pn-gheists-static", "arm-lighting-path",
+  "ng-front-line", "arm-fighting-gravity", "ng-front-line", "arm-trail-blood", "ng-supply-raid",
   "ng-all-out-war", "dom-outmanoeuvre", "arm-seal-rifts", "arm-veil-worlds", "pn-unstable-archeotech", "arm-temporal-raid",
   "ng-gauntlet", "ng-final-stand", "pn-final-acquisition", "arm-assault-gate", "pn-quantum-siege", "dom-gather-intel", "arm-lighting-path",
-  "arm-offering-blood", "ng-strategic-strike", "dom-battlefield-dominance", "arm-blood-shadow", "pn-final-acquisition", "ng-saboteurs", "pn-dig-site", "ng-supply-raid",
-  "arm-breakout", "dom-outmanoeuvre", "ng-front-line", "dom-sabotage", "pn-dig-site", "pn-gheists-static", "arm-temporal-raid", "pn-miasma", "ng-supply-raid",
-  "ng-final-stand", "ng-strategic-strike", "dom-meatgrinder", "dom-battlefield-dominance", "pn-unstable-archeotech", "dom-secure-asset", "arm-trail-blood", "arm-lighting-path", "pn-miasma", "arm-brazen-bridge"
+  "pn-miasma", "arm-trail-blood", "dom-battlefield-dominance", "arm-blood-shadow", "pn-final-acquisition", "ng-saboteurs", "pn-dig-site", "ng-supply-raid",
+  "ng-supply-raid", "dom-outmanoeuvre", "arm-total-domination", "dom-sabotage", "pn-dig-site", "pn-gheists-static", "arm-temporal-raid", "dom-secure-asset", "arm-breakout",
+  "ng-final-stand", "ng-strategic-strike", "dom-meatgrinder", "dom-battlefield-dominance", "pn-unstable-archeotech", "arm-offering-blood", "ng-strategic-strike", "arm-lighting-path", "pn-miasma", "arm-brazen-bridge"
 ];
 
 const DEFENCE_RING_MISSION_BY_TILE = {
@@ -910,9 +920,9 @@ const DEFENCE_RING_MISSION_BY_TILE = {
   T17: "ring-break-cordon",
   T20: "ring-breach-charges",
   T23: "ring-western-depths",
-  T27: "ring-storm-rampart",
+  T27: "ring-furnace-world",
   T31: "ring-west-cannon",
-  T34: "ring-east-cannon",
+  T34: "ring-binharic-flux",
   T40: "ring-front-line",
   T41: "ring-hold-gatehouse",
   T42: "ring-perfect-fortress"

@@ -153,12 +153,13 @@ function renderTerritoryPanel() {
           <img
             class="deployment-map-image"
             src="${escapeHtml(territory.deploymentImage)}"
-            alt="${escapeHtml(`${territory.missionTitle} deployment map from ${territory.sourceBook}`)}"
+            alt="${escapeHtml(`${territory.missionTitle} deployment map`)}"
             loading="lazy"
           >
         </figure>
       </section>
 
+      ${territory.objectiveTerrain ? `
       <section class="card-block objective-terrain-block">
         <h4>11th edition battlefield rule</h4>
         <h5>Objective Terrain</h5>
@@ -170,7 +171,7 @@ function renderTerritoryPanel() {
           <li>Deactivating an objective never removes the terrain feature. Place the stated status token within it and stop treating that terrain area as an objective.</li>
         </ul>
         <a href="https://assets.warhammer-community.com/eng_01-06_warhammer40k_new40k_core_rules-was6fbu1ix-hfewhmxyiy.pdf" target="_blank" rel="noreferrer">Read the official 11th-edition objective rules ↗</a>
-      </section>
+      </section>` : ""}
 
       <section class="card-block">
         <h4>Narrative mission</h4>

@@ -69,7 +69,7 @@ test("every capturable territory has a sourced campaign mission and local deploy
   assert.equal(new Set(battlefields.map((territory) => territory.missionId)).size, 42);
   assert.deepEqual(
     new Set(battlefields.map((territory) => territory.sourceBook)),
-    new Set(["Armageddon", "Pariah Nexus", "Nachmund Gauntlet", "Dominatus"])
+    new Set(["Armageddon", "Pariah Nexus", "Nachmund Gauntlet", "Dominatus", "White Dwarf Bunker"])
   );
 
   await Promise.all(battlefields.map((territory) => {
@@ -103,6 +103,47 @@ test("the central defence ring contains nine walls and three cannon emplacements
   for (const territory of cannons) {
     assert.match(territory.victorBonus, /5-inch blast marker/i);
     assert.match(territory.victorBonus, /non-finalist disruptor/i);
+  }
+});
+
+test("the White Dwarf maps replace the defence-ring diagrams shared with the centre", () => {
+  const world = buildWorld();
+  const centreImages = new Set(world.filter((tile) => tile.lockedUntilPhase === 3)
+    .map((tile) => tile.deploymentImage));
+  const furnaceWorld = world.find((tile) => tile.id === "T27");
+  const binharicFlux = world.find((tile) => tile.id === "T34");
+
+  assert.equal(furnaceWorld.missionTitle, "Furnace World");
+  assert.equal(furnaceWorld.deploymentImage, "assets/deployments/white-dwarf/furnace-world.png");
+  assert.equal(furnaceWorld.objectiveTerrain, false);
+  assert.equal(binharicFlux.missionTitle, "Binharic Flux");
+  assert.equal(binharicFlux.deploymentImage, "assets/deployments/white-dwarf/binharic-flux.png");
+  assert.equal(binharicFlux.objectiveTerrain, true);
+
+  for (const tile of world.filter((tile) => tile.defenceRole)) {
+    assert.ok(!centreImages.has(tile.deploymentImage), `${tile.id} reuses a Phase 3 map`);
+  }
+});
+
+test("repeated missions are spaced apart on the campaign map", () => {
+  const battlefields = buildWorld().filter((tile) => tile.missionId);
+  for (const [index, first] of battlefields.entries()) {
+    for (const second of battlefields.slice(index + 1)) {
+      const distance = Math.max(
+        Math.abs(first.q - second.q),
+        Math.abs(first.r - second.r),
+        Math.abs(first.row - second.row)
+      );
+      const pair = `${first.id} and ${second.id}`;
+
+      if (first.missionId === second.missionId) {
+        const minimum = first.lockedUntilPhase === 3 && second.lockedUntilPhase === 3 ? 2 : 3;
+        assert.ok(distance >= minimum, `${pair} share a mission and are too close`);
+      }
+      if (first.deploymentImage === second.deploymentImage) {
+        assert.ok(distance >= 2, `${pair} share a deployment image and are adjacent`);
+      }
+    }
   }
 });
 
@@ -181,4 +222,83 @@ test("mission wording follows the objective-terrain convention", async () => {
     const text = MISSION_LIBRARY.find((mission) => mission.id === missionId).objectives.join(" ");
     assert.match(text, /terrain remains/i);
   }
+});
+
+test("the scenario atlas contains the two campaign maps and its generated draft schematics", async () => {
+  const scenarioIds = [
+    "furnace-world",
+    "binharic-flux",
+    "intel-pickup",
+    "fortified-attrition",
+    "shield-and-blade",
+    "info-gheist-pursuit",
+    "suffer-no-rivals",
+    "long-held-enmity",
+    "defence-nexus",
+    "mobile-warfare",
+    "fell-tides",
+    "glazers-creek"
+  ];
+  const officialTerrainSprites = [
+    "polygon-ab.png",
+    "large-cd.png",
+    "large-efgh.png",
+    "medium-capacitor-a.png",
+    "medium-capacitor-b.png",
+    "long-mixed-a.png",
+    "long-mixed-b.png",
+    "short-barricade.png",
+    "short-pylons.png"
+  ];
+
+  const atlasHtml = await readFile(fileURLToPath(new URL("../scenario-atlas.html", import.meta.url)), "utf8");
+  const atlasSource = await readFile(fileURLToPath(new URL("../js/scenario-atlas.js", import.meta.url)), "utf8");
+  const indexHtml = await readFile(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+
+  assert.match(atlasHtml, /id="scenario-grid"/);
+  assert.match(atlasHtml, /terrain-area footprints/i);
+  assert.match(atlasHtml, /dense buildings/i);
+  assert.match(atlasHtml, /light barricades/i);
+  assert.match(atlasHtml, /all sixteen footprints/i);
+  assert.match(atlasHtml, /captured from the official 11th-edition Event Companion/i);
+  assert.match(indexHtml, /href="scenario-atlas\.html"/);
+
+  await Promise.all(["furnace-world", "binharic-flux"].map((id) => {
+    assert.match(atlasSource, new RegExp(`id: "${id}"[^}]*mapFormat: "PNG"`));
+    return access(fileURLToPath(new URL(`../assets/deployments/white-dwarf/${id}.png`, import.meta.url)));
+  }));
+
+  await Promise.all(officialTerrainSprites.map((file) =>
+    access(fileURLToPath(new URL(`../assets/deployments/official-terrain/${file}`, import.meta.url)))
+  ));
+
+  const arrangementsAcrossAtlas = new Set();
+  for (const id of scenarioIds) {
+    assert.match(atlasSource, new RegExp(`id: "${id}"`));
+    const svg = await readFile(fileURLToPath(new URL(`../assets/deployments/white-dwarf/${id}.svg`, import.meta.url)), "utf8");
+    assert.match(svg, /viewBox="0 0 1200 940"/);
+    assert.match(svg, /60 in battlefield width/);
+    assert.match(svg, /data-kind="(?:objective-terrain|tectonic-seam)"/);
+    assert.match(svg, /data-kind="ruin"/);
+    assert.match(svg, /Terrain-area footprint/);
+    assert.match(svg, /Dense feature/);
+    assert.match(svg, /Light feature/);
+
+    const arrangements = [...svg.matchAll(/data-arrangement="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(arrangements.length, 16, `${id} should use all sixteen official footprints`);
+    assert.equal(new Set(arrangements).size, arrangements.length, `${id} should not duplicate a terrain arrangement`);
+    arrangements.forEach((arrangement) => arrangementsAcrossAtlas.add(arrangement));
+
+    const countFootprint = (type) => [...svg.matchAll(new RegExp(`data-footprint-type="${type}"`, "g"))].length;
+    assert.equal(countFootprint("large"), 4, `${id} should contain four 7 x 11.5 footprints`);
+    assert.equal(countFootprint("polygon"), 2, `${id} should contain two 8 x 11.5 right-angle polygons`);
+    assert.equal(countFootprint("medium"), 4, `${id} should contain four 6 x 4 footprints`);
+    assert.equal(countFootprint("long"), 2, `${id} should contain two 10 x 2.5 footprints`);
+    assert.equal(countFootprint("short"), 4, `${id} should contain four 6 x 2 footprints`);
+    assert.match(svg, /data-footprint-size="8 x 11\.5 polygon"/);
+    assert.match(svg, /data:image\/png;base64,/);
+    assert.doesNotMatch(svg, /href="\.\.\/official-terrain\//);
+  }
+
+  assert.equal(arrangementsAcrossAtlas.size, 16);
 });
